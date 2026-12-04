@@ -9,14 +9,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    function handleImgFallback(img) {
+      var list = (img.getAttribute('data-fallbacks') || '').split(',').filter(Boolean);
+      var idx = parseInt(img.getAttribute('data-fb-idx') || '0', 10);
+      if (idx < list.length) {
+        img.setAttribute('data-fb-idx', String(idx + 1));
+        img.src = list[idx];
+      } else {
+        img.onerror = null;
+        if (img.getAttribute('data-kind') === 'founder') {
+          img.style.display = 'none';
+          var fb = document.getElementById('founderFallback');
+          if (fb) fb.style.display = 'flex';
+        }
+      }
+    }
+  </script>
   <style>
     :root {
       --bg: #040711;
       --bg-alt: #090f1e;
-      --surface: rgba(15, 23, 42, 0.74);
+      --surface: rgba(15, 23, 42, 0.84);
       --surface-solid: #0f172a;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(0, 229, 255, 0.38);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(0, 229, 255, 0.42);
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --cyan: #00e5ff;
@@ -26,16 +43,16 @@
       --grad-gold: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
       --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.45);
       --radius: 18px;
-      --nav-bg: rgba(4, 7, 17, 0.82);
+      --nav-bg: rgba(4, 7, 17, 0.88);
     }
 
     [data-theme="light"] {
       --bg: #f8fafc;
       --bg-alt: #eef2f7;
-      --surface: rgba(255, 255, 255, 0.9);
+      --surface: rgba(255, 255, 255, 0.94);
       --surface-solid: #ffffff;
-      --border: rgba(15, 34, 61, 0.12);
-      --border-glow: rgba(13, 115, 119, 0.4);
+      --border: rgba(15, 34, 61, 0.14);
+      --border-glow: rgba(13, 115, 119, 0.45);
       --text: #0f172a;
       --text-muted: #475569;
       --cyan: #0284c7;
@@ -43,7 +60,7 @@
       --gold: #d97706;
       --grad-main: linear-gradient(135deg, #0f223d 0%, #0d7377 60%, #0284c7 100%);
       --shadow-card: 0 16px 40px rgba(15, 34, 61, 0.08);
-      --nav-bg: rgba(248, 250, 252, 0.9);
+      --nav-bg: rgba(248, 250, 252, 0.94);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,42 +71,51 @@
       color: var(--text);
       line-height: 1.65;
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.25s ease, color 0.25s ease;
     }
-    h1, h2, h3, h4, .brand-name { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.02em; }
+    h1, h2, h3, h4, .brand-name {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
     a { color: inherit; text-decoration: none; }
 
     #scrollProgress {
       position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-      background: var(--grad-main); z-index: 9999; transition: width 0.08s linear;
+      background: var(--grad-main); z-index: 9999; pointer-events: none;
     }
 
-    .ambient-bg { position: fixed; inset: 0; pointer-events: none; z-index: -2; overflow: hidden; }
+    .ambient-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: -2; overflow: hidden;
+    }
     .blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.15; }
-    .blob-1 { width: 500px; height: 500px; background: #00e5ff; top: -180px; left: -120px; }
-    .blob-2 { width: 460px; height: 460px; background: #10b981; bottom: 8%; right: -150px; }
-    .blob-3 { width: 380px; height: 380px; background: #6366f1; top: 45%; left: 42%; opacity: 0.1; }
+    .blob-1 { width: 480px; height: 480px; background: #00e5ff; top: -180px; left: -120px; }
+    .blob-2 { width: 440px; height: 440px; background: #10b981; bottom: 8%; right: -150px; }
+    .blob-3 { width: 360px; height: 360px; background: #6366f1; top: 45%; left: 40%; opacity: 0.1; }
     [data-theme="light"] .blob { opacity: 0.07; }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 22px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
     /* Navbar */
     header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
-    .nav-wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 16px; }
+    .nav-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 74px; gap: 14px;
+    }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      width: 46px; height: 46px; border-radius: 12px; overflow: hidden;
+      width: 44px; height: 44px; border-radius: 12px; overflow: hidden;
       border: 1.5px solid var(--border-glow);
       box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
-      flex-shrink: 0; background: #111827;
+      flex-shrink: 0; background: #0b1220;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-    .brand-name { font-size: 1.04rem; font-weight: 700; color: var(--text); }
+    .brand-name { font-size: 1.02rem; font-weight: 700; color: var(--text); }
     .brand-sub { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); font-weight: 600; }
 
     .nav-links { display: flex; align-items: center; gap: 22px; }
@@ -100,62 +126,69 @@
     .icon-btn {
       width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); cursor: pointer;
-      display: grid; place-items: center; font-size: 1.05rem; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+      transition: all 0.2s;
     }
-    .icon-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .icon-btn:hover { border-color: var(--cyan); }
     .menu-toggle { display: none; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 0.92rem;
-      cursor: pointer; border: none; transition: all 0.25s ease; white-space: nowrap;
+      cursor: pointer; border: none; transition: transform 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap; font-family: inherit;
     }
-    .btn-primary { background: var(--grad-main); color: #04101c; box-shadow: 0 8px 26px rgba(0, 229, 255, 0.25); }
+    .btn-primary {
+      background: var(--grad-main); color: #04101c;
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.24);
+    }
     [data-theme="light"] .btn-primary { color: #ffffff; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(0, 229, 255, 0.38); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 229, 255, 0.36); }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
     .btn-gold { background: var(--grad-gold); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.24); }
     .btn-gold:hover { transform: translateY(-2px); }
 
     .mobile-drawer {
-      display: none; position: fixed; top: 76px; left: 0; right: 0;
+      display: none; position: fixed; top: 74px; left: 0; right: 0;
       background: var(--surface-solid); border-bottom: 1px solid var(--border);
-      padding: 18px 22px 24px; flex-direction: column; gap: 14px; z-index: 999;
+      padding: 16px 20px 22px; flex-direction: column; gap: 10px; z-index: 999;
       box-shadow: var(--shadow-card);
     }
     .mobile-drawer.open { display: flex; }
-    .mobile-drawer a { font-size: 1rem; font-weight: 600; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .mobile-drawer a {
+      font-size: 1rem; font-weight: 600; padding: 10px 4px;
+      border-bottom: 1px solid var(--border); color: var(--text);
+    }
+    .mobile-drawer a.btn { border-bottom: none; margin-top: 6px; }
 
     /* Hero */
-    .hero { position: relative; padding: 138px 0 86px; overflow: hidden; }
-    #neuralCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.65; }
-    .hero-grid { display: grid; grid-template-columns: 1.16fr 0.84fr; gap: 42px; align-items: center; }
+    .hero { position: relative; padding: 128px 0 80px; overflow: hidden; }
+    #neuralCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.6; pointer-events: none; }
+    .hero-grid { display: grid; grid-template-columns: 1.14fr 0.86fr; gap: 38px; align-items: center; }
     .live-pill {
-      display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px;
       background: rgba(0, 229, 255, 0.1); border: 1px solid var(--border-glow);
-      font-size: 0.78rem; font-weight: 600; color: var(--cyan); letter-spacing: 0.05em;
-      text-transform: uppercase; margin-bottom: 20px;
+      font-size: 0.76rem; font-weight: 600; color: var(--cyan); letter-spacing: 0.05em;
+      text-transform: uppercase; margin-bottom: 18px;
     }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--teal);
-      animation: pulse 1.8s infinite;
-    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); animation: pulse 1.8s infinite; }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
       70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
-    .hero h1 { font-size: clamp(2.25rem, 4.4vw, 3.6rem); line-height: 1.09; font-weight: 700; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.5rem); line-height: 1.1; font-weight: 700; margin-bottom: 18px; }
     .grad-text { background: var(--grad-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .hero-desc { font-size: 1.06rem; color: var(--text-muted); max-width: 600px; margin-bottom: 30px; }
-    .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 30px; }
-    .trust-strip { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.84rem; color: var(--text-muted); }
+    .hero-desc { font-size: 1.04rem; color: var(--text-muted); max-width: 590px; margin-bottom: 28px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .trust-strip { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.84rem; color: var(--text-muted); }
 
-    /* Telemetry Card + Company Emblem */
+    /* Telemetry Card */
     .telemetry-card {
-      background: var(--surface); backdrop-filter: blur(20px); border: 1px solid var(--border);
-      border-radius: 22px; padding: 24px; box-shadow: var(--shadow-card); position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 24px; box-shadow: var(--shadow-card);
+      position: relative; overflow: hidden;
     }
     .telemetry-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--grad-main); }
     .hero-logo-banner {
@@ -163,59 +196,68 @@
       margin-bottom: 16px; border-bottom: 1px solid var(--border);
     }
     .hero-logo-banner img {
-      width: 62px; height: 62px; border-radius: 14px; object-fit: cover;
-      border: 1.5px solid var(--border-glow); box-shadow: 0 8px 22px rgba(0, 229, 255, 0.18);
+      width: 60px; height: 60px; border-radius: 14px; object-fit: cover;
+      border: 1.5px solid var(--border-glow); background: #0b1220; flex-shrink: 0;
     }
     .metric-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .mini-kpi { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
     [data-theme="light"] .mini-kpi { background: #f8fafc; }
-    .mini-kpi .val { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--cyan); display: block; }
+    .mini-kpi .val { font-family: 'Space Grotesk', sans-serif; font-size: 1.48rem; font-weight: 700; color: var(--cyan); display: block; }
     .mini-kpi .lbl { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
     .hub-status { display: flex; flex-direction: column; gap: 10px; }
     .hub-row {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
-      border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22); font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.24);
+      font-size: 0.84rem;
     }
-    .hub-badge { font-size: 0.72rem; font-weight: 700; color: var(--teal); background: rgba(16, 185, 129, 0.14); padding: 3px 9px; border-radius: 999px; }
+    .hub-badge { font-size: 0.72rem; font-weight: 700; color: var(--teal); background: rgba(16, 185, 129, 0.16); padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
 
-    /* Sections */
-    section { padding: 84px 0; position: relative; }
-    .section-head { max-width: 720px; margin-bottom: 44px; }
-    .section-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); margin-bottom: 10px; }
-    .section-head h2 { font-size: clamp(1.85rem, 3.2vw, 2.6rem); line-height: 1.15; margin-bottom: 12px; }
+    /* Sections (Always 100% Visible) */
+    section { padding: 78px 0; position: relative; scroll-margin-top: 76px; }
+    .section-alt { background: var(--bg-alt); }
+    .section-head { max-width: 720px; margin-bottom: 40px; }
+    .section-tag { display: inline-block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); margin-bottom: 10px; }
+    .section-head h2 { font-size: clamp(1.75rem, 3.2vw, 2.55rem); line-height: 1.16; margin-bottom: 12px; }
     .section-head p { color: var(--text-muted); font-size: 1rem; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 26px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
 
     .glass-card {
-      background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 26px; transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .glass-card:hover { transform: translateY(-5px); border-color: var(--border-glow); box-shadow: var(--shadow-card); }
+    .glass-card:hover { transform: translateY(-4px); border-color: var(--border-glow); box-shadow: var(--shadow-card); }
     .card-icon {
-      width: 48px; height: 48px; border-radius: 13px; background: rgba(0, 229, 255, 0.1);
-      border: 1px solid var(--border-glow); display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 16px;
+      width: 46px; height: 46px; border-radius: 13px; background: rgba(0, 229, 255, 0.1);
+      border: 1px solid var(--border-glow); display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 16px;
     }
-    .glass-card h3 { font-size: 1.18rem; margin-bottom: 10px; }
+    .glass-card h3 { font-size: 1.16rem; margin-bottom: 10px; }
     .glass-card p { color: var(--text-muted); font-size: 0.93rem; }
-    .feature-list { list-style: none; margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+    .feature-list { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
     .feature-list li { font-size: 0.87rem; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px; }
     .feature-list li::before { content: "✦"; color: var(--teal); font-weight: 700; flex-shrink: 0; }
 
+    /* Filter Tabs */
     .tab-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
     .tab-btn {
       padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.86rem; cursor: pointer; transition: all 0.2s;
+      background: var(--surface); color: var(--text-muted); font-weight: 600;
+      font-size: 0.86rem; cursor: pointer; font-family: inherit; transition: all 0.2s;
     }
     .tab-btn.active, .tab-btn:hover { background: var(--grad-main); color: #04101c; border-color: transparent; }
-    [data-theme="light"] .tab-btn.active, [data-theme="light"] .tab-btn:hover { color: #fff; }
+    [data-theme="light"] .tab-btn.active, [data-theme="light"] .tab-btn:hover { color: #ffffff; }
+    .service-card.hidden { display: none; }
 
-    /* Calculator */
+    /* Estimator */
     .calc-wrapper {
       display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 30px; box-shadow: var(--shadow-card);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 28px; box-shadow: var(--shadow-card);
     }
     .form-group { margin-bottom: 18px; }
     .form-label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; }
@@ -223,36 +265,50 @@
     .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pill-choice {
       padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.02); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s;
+      background: rgba(255,255,255,0.03); color: var(--text); font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; text-align: center; font-family: inherit; transition: all 0.2s;
     }
-    .pill-choice.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.12); color: var(--cyan); }
+    .pill-choice.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.14); color: var(--cyan); }
     .calc-output {
-      background: linear-gradient(155deg, rgba(15, 34, 61, 0.96), rgba(13, 115, 119, 0.28));
-      border: 1px solid var(--border-glow); border-radius: 18px; padding: 26px; color: #f8fafc;
-      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(155deg, #0f223d, #0c3d46);
+      border: 1px solid var(--border-glow); border-radius: 18px; padding: 24px; color: #f8fafc;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
     }
-    .calc-big { font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 700; color: #00e5ff; line-height: 1.1; margin: 6px 0 4px; }
-    .calc-breakdown { margin: 18px 0; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
-    .calc-row { display: flex; justify-content: space-between; color: #cbd5e1; }
-    .calc-row strong { color: #ffffff; }
+    .calc-big { font-family: 'Space Grotesk', sans-serif; font-size: 2.25rem; font-weight: 700; color: #00e5ff; line-height: 1.1; margin: 6px 0 4px; }
+    .calc-breakdown { border-top: 1px solid rgba(255,255,255,0.16); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+    .calc-row { display: flex; justify-content: space-between; gap: 10px; color: #cbd5e1; }
+    .calc-row strong { color: #ffffff; text-align: right; }
 
     /* Founder */
     .founder-card {
-      display: grid; grid-template-columns: 350px 1fr; gap: 40px; align-items: center;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 34px; box-shadow: var(--shadow-card);
+      display: grid; grid-template-columns: 340px 1fr; gap: 38px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 32px; box-shadow: var(--shadow-card);
     }
     .founder-photo-wrap {
       position: relative; border-radius: 22px; padding: 5px; background: var(--grad-main);
-      box-shadow: 0 22px 50px rgba(0, 229, 255, 0.2);
+      box-shadow: 0 20px 46px rgba(0, 229, 255, 0.2);
     }
     .founder-photo-wrap img {
-      width: 100%; height: 400px; object-fit: cover; object-position: center top;
+      width: 100%; height: 390px; object-fit: cover; object-position: center top;
       border-radius: 18px; display: block; background: #0f172a;
+    }
+    .founder-fallback {
+      display: none; width: 100%; height: 390px; border-radius: 18px;
+      background: linear-gradient(145deg, #0f223d, #0d7377);
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; color: #fff;
+    }
+    .founder-fallback .initials {
+      width: 96px; height: 96px; border-radius: 50%; border: 2px solid #00e5ff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 700;
+      margin-bottom: 14px; background: rgba(0, 229, 255, 0.14); color: #00e5ff;
     }
     .founder-badge {
       position: absolute; bottom: 16px; left: 16px; right: 16px;
-      background: rgba(4, 7, 17, 0.86); backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 14px; padding: 12px 14px; color: #fff;
+      background: rgba(4, 7, 17, 0.88); border: 1px solid rgba(0, 229, 255, 0.38);
+      border-radius: 14px; padding: 12px 14px; color: #fff;
     }
     .founder-badge strong { display: block; font-size: 1rem; font-family: 'Space Grotesk', sans-serif; }
     .founder-badge span { font-size: 0.78rem; color: #5eead4; }
@@ -260,83 +316,103 @@
       margin: 18px 0; padding: 15px 18px; border-left: 3px solid var(--cyan);
       background: rgba(0, 229, 255, 0.06); border-radius: 0 12px 12px 0; font-style: italic; font-size: 0.96rem;
     }
-    .founder-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0 24px; }
+    .founder-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 20px 0 24px; }
     .pillar { padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
     .pillar strong { display: block; font-size: 0.88rem; color: var(--cyan); margin-bottom: 3px; }
     .pillar span { font-size: 0.8rem; color: var(--text-muted); }
 
     .phase-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: rgba(0, 229, 255, 0.14); color: var(--cyan); margin-bottom: 12px; }
-    .phase-stat { font-family: 'Space Grotesk', sans-serif; font-size: 1.9rem; font-weight: 700; margin: 6px 0 10px; }
+    .phase-stat { font-family: 'Space Grotesk', sans-serif; font-size: 1.85rem; font-weight: 700; margin: 6px 0 10px; }
 
     /* FAQ */
     .faq-list { display: flex; flex-direction: column; gap: 12px; max-width: 900px; }
     .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
     .faq-q {
-      width: 100%; padding: 18px 22px; background: transparent; border: none; color: var(--text);
-      font-family: 'Space Grotesk', sans-serif; font-size: 1.02rem; font-weight: 600;
+      width: 100%; padding: 18px 20px; background: transparent; border: none; color: var(--text);
+      font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600;
       text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 14px;
     }
-    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; padding: 0 22px; color: var(--text-muted); font-size: 0.94rem; }
-    .faq-item.open .faq-a { max-height: 280px; padding: 0 22px 18px; }
+    .faq-a { display: none; padding: 0 20px 18px; color: var(--text-muted); font-size: 0.94rem; border-top: 1px solid var(--border); padding-top: 14px; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-icon { font-size: 1.3rem; transition: transform 0.2s; flex-shrink: 0; }
     .faq-item.open .faq-icon { transform: rotate(45deg); color: var(--cyan); }
-    .faq-icon { font-size: 1.3rem; transition: transform 0.25s; flex-shrink: 0; }
 
     /* Contact & Footer */
-    .contact-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 28px; }
+    .contact-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 26px; }
     .input-field {
-      width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border);
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--bg-alt); color: var(--text); font-family: inherit; font-size: 0.94rem; outline: none;
     }
     .input-field:focus { border-color: var(--cyan); }
     textarea.input-field { min-height: 110px; resize: vertical; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-    footer { border-top: 1px solid var(--border); background: var(--bg-alt); padding: 54px 0 28px; margin-top: 40px; }
-    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px; margin-bottom: 34px; }
+    footer { border-top: 1px solid var(--border); background: var(--bg-alt); padding: 52px 0 28px; margin-top: 24px; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 28px; margin-bottom: 32px; }
     .footer-col h4 { font-size: 0.95rem; margin-bottom: 14px; }
-    .footer-col a, .footer-col p { display: block; font-size: 0.87rem; color: var(--text-muted); margin-bottom: 9px; }
-    .footer-col a:hover { color: var(--cyan); }
-    .footer-bottom { border-top: 1px solid var(--border); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.82rem; color: var(--text-muted); }
+    .footer-col a, .footer-col p, .footer-col button.link-btn {
+      display: block; font-size: 0.87rem; color: var(--text-muted); margin-bottom: 9px;
+      background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; text-align: left;
+    }
+    .footer-col a:hover, .footer-col button.link-btn:hover { color: var(--cyan); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 20px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.82rem; color: var(--text-muted);
+    }
 
-    /* Floating Widgets & Modals */
-    .float-stack { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 12px; z-index: 1200; }
-    .fab { width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; font-size: 1.35rem; box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: transform 0.2s; }
-    .fab:hover { transform: scale(1.08); }
+    /* Floating Stack & AI Widget */
+    .float-stack { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 12px; z-index: 1200; }
+    .fab {
+      width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); transition: transform 0.2s;
+    }
+    .fab:hover { transform: scale(1.07); }
     .fab-ai { background: var(--grad-main); color: #04101c; }
     .fab-wa { background: #25D366; color: #ffffff; }
 
     .ai-widget {
-      position: fixed; bottom: 90px; right: 22px; width: 340px; max-width: calc(100vw - 32px);
+      position: fixed; bottom: 88px; right: 20px; width: 340px; max-width: calc(100vw - 32px);
       background: var(--surface-solid); border: 1px solid var(--border-glow); border-radius: 20px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.55); z-index: 1300; display: none; flex-direction: column; overflow: hidden;
     }
     .ai-widget.open { display: flex; }
     .ai-head { background: linear-gradient(135deg, #0f223d, #0d7377); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .ai-body { padding: 14px; max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
+    .ai-body { padding: 14px; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
     .msg-bot { background: rgba(0, 229, 255, 0.1); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px 12px 12px 4px; }
     .msg-user { background: var(--teal); color: #fff; padding: 8px 12px; border-radius: 12px 12px 4px 12px; align-self: flex-end; }
-    .ai-chips { padding: 10px 12px 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 7px; }
-    .ai-chip { font-size: 0.76rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border-glow); background: transparent; color: var(--cyan); cursor: pointer; }
+    .ai-chips { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 7px; }
+    .ai-chip { font-size: 0.76rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border-glow); background: transparent; color: var(--cyan); cursor: pointer; font-family: inherit; }
     .ai-chip:hover { background: rgba(0,229,255,0.14); }
+    .ai-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+    .ai-input-row input { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-alt); color: var(--text); font-size: 0.84rem; outline: none; }
+    .ai-input-row button { padding: 8px 12px; border-radius: 10px; border: none; background: var(--grad-main); color: #04101c; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px); z-index: 2000; display: none; place-items: center; padding: 20px; }
-    .modal-backdrop.open { display: grid; }
-    .modal-box { background: var(--surface-solid); border: 1px solid var(--border-glow); border-radius: 20px; max-width: 560px; width: 100%; padding: 28px; max-height: 84vh; overflow-y: auto; }
-
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px); z-index: 2000; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid); border: 1px solid var(--border-glow);
+      border-radius: 20px; max-width: 540px; width: 100%; padding: 26px;
+      max-height: 86vh; overflow-y: auto;
+    }
 
     @media (max-width: 960px) {
       .nav-links, .nav-cta-desk { display: none; }
-      .menu-toggle { display: grid; }
+      .menu-toggle { display: flex; }
       .hero-grid, .calc-wrapper, .founder-card, .contact-grid { grid-template-columns: 1fr; }
-      .founder-photo-wrap { max-width: 350px; margin: 0 auto; }
+      .founder-photo-wrap { max-width: 340px; margin: 0 auto; width: 100%; }
       .footer-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 560px) {
-      .hero { padding: 112px 0 64px; }
+      .hero { padding: 106px 0 60px; }
       .form-row-2, .select-grid, .footer-grid { grid-template-columns: 1fr; }
-      .founder-card, .calc-wrapper { padding: 22px; }
+      .founder-card, .calc-wrapper { padding: 20px; }
     }
   </style>
 </head>
@@ -353,7 +429,7 @@
     <div class="container nav-wrap">
       <a href="#home" class="brand">
         <div class="brand-logo">
-          <img class="smart-img" src="logo.jpg" data-fallbacks="logo.png,1000468255.jpg,https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" alt="Saiko Infinity Group Logo" />
+          <img src="https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" data-fallbacks="logo.jpg,logo.png,1000468255.jpg,1000468255_2.jpg" onerror="handleImgFallback(this)" alt="Saiko Infinity Group Logo" />
         </div>
         <div class="brand-text">
           <span class="brand-name">SAIKO INFINITY</span>
@@ -371,21 +447,21 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" title="Switch Theme">☀️</button>
+        <button type="button" class="icon-btn" id="themeToggle" title="Switch Theme" aria-label="Switch Theme">☀️</button>
         <a href="#contact" class="btn btn-primary nav-cta-desk">Launch 30-Day Pilot</a>
-        <button class="icon-btn menu-toggle" id="menuBtn" aria-label="Menu">☰</button>
+        <button type="button" class="icon-btn menu-toggle" id="menuBtn" aria-label="Open Menu">☰</button>
       </div>
     </div>
   </header>
 
   <div class="mobile-drawer" id="mobileDrawer">
-    <a href="#services" onclick="closeMenu()">Services</a>
-    <a href="#engine" onclick="closeMenu()">2030 AI Architecture</a>
-    <a href="#calculator" onclick="closeMenu()">Pod ROI Estimator</a>
-    <a href="#founder" onclick="closeMenu()">About Founder</a>
-    <a href="#investors" onclick="closeMenu()">Investor Relations</a>
-    <a href="#faq" onclick="closeMenu()">FAQs</a>
-    <a href="#contact" class="btn btn-primary" onclick="closeMenu()">Book 30-Day Pilot</a>
+    <a href="#services">Services</a>
+    <a href="#engine">2030 AI Architecture</a>
+    <a href="#calculator">Pod ROI Estimator</a>
+    <a href="#founder">About Founder</a>
+    <a href="#investors">Investor Relations</a>
+    <a href="#faq">FAQs</a>
+    <a href="#contact" class="btn btn-primary">Book 30-Day Pilot</a>
   </div>
 
   <!-- HERO -->
@@ -411,10 +487,10 @@
 
       <div class="telemetry-card">
         <div class="hero-logo-banner">
-          <img class="smart-img" src="logo.jpg" data-fallbacks="logo.png,1000468255.jpg,https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" alt="Saiko Infinity Group Official Emblem" />
+          <img src="https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" data-fallbacks="logo.jpg,logo.png,1000468255.jpg,1000468255_2.jpg" onerror="handleImgFallback(this)" alt="Saiko Infinity Group Emblem" />
           <div>
-            <strong style="font-size:1.05rem;display:block;font-family:'Space Grotesk',sans-serif;">SAIKO INFINITY GROUP PVT. LTD.</strong>
-            <span style="font-size:0.76rem;color:var(--cyan);letter-spacing:0.08em;text-transform:uppercase;">SAIKO-OS // LIVE OPERATIONS</span>
+            <strong style="font-size:1.02rem;display:block;font-family:'Space Grotesk',sans-serif;">SAIKO INFINITY GROUP PVT. LTD.</strong>
+            <span style="font-size:0.74rem;color:var(--cyan);letter-spacing:0.08em;text-transform:uppercase;">SAIKO-OS // LIVE OPERATIONS</span>
           </div>
         </div>
         <div class="metric-grid-2">
@@ -440,22 +516,22 @@
   <!-- SERVICES -->
   <section id="services">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Enterprise Capabilities</span>
         <h2>Four High-Impact Outsourcing Verticals</h2>
         <p>Legacy call centers sell headcount. Saiko Infinity deploys AI-assisted specialist pods with measurable SLA scorecards and transparent monthly per-seat retainers.</p>
       </div>
 
-      <div class="tab-bar reveal">
-        <button class="tab-btn active" onclick="filterServices('all', this)">All Verticals</button>
-        <button class="tab-btn" onclick="filterServices('cx', this)">Omnichannel CX</button>
-        <button class="tab-btn" onclick="filterServices('data', this)">Back-Office &amp; Data</button>
-        <button class="tab-btn" onclick="filterServices('ai', this)">AI &amp; HITL Ops</button>
-        <button class="tab-btn" onclick="filterServices('sales', this)">B2B Inside Sales</button>
+      <div class="tab-bar" id="serviceTabs">
+        <button type="button" class="tab-btn active" data-filter="all">All Verticals</button>
+        <button type="button" class="tab-btn" data-filter="cx">Omnichannel CX</button>
+        <button type="button" class="tab-btn" data-filter="data">Back-Office &amp; Data</button>
+        <button type="button" class="tab-btn" data-filter="ai">AI &amp; HITL Ops</button>
+        <button type="button" class="tab-btn" data-filter="sales">B2B Inside Sales</button>
       </div>
 
       <div class="grid-4" id="serviceGrid">
-        <div class="glass-card reveal" data-cat="cx">
+        <div class="glass-card service-card" data-cat="cx">
           <div class="card-icon">🎧</div>
           <h3>Omnichannel CX Support</h3>
           <p>High-retention B2B &amp; D2C desks across Voice, Chat, Email, and WhatsApp powered by real-time AI quality copilots.</p>
@@ -466,7 +542,7 @@
           </ul>
         </div>
 
-        <div class="glass-card reveal" data-cat="data">
+        <div class="glass-card service-card" data-cat="data">
           <div class="card-icon">⚡</div>
           <h3>Back-Office &amp; Data Ops</h3>
           <p>Precision workflows for FinTech, BFSI, SaaS, logistics, and manufacturing enterprises requiring zero-error turnaround.</p>
@@ -477,7 +553,7 @@
           </ul>
         </div>
 
-        <div class="glass-card reveal" data-cat="ai">
+        <div class="glass-card service-card" data-cat="ai">
           <div class="card-icon">🧠</div>
           <h3>AI Data &amp; HITL Operations</h3>
           <p>Human-in-the-loop (HITL) teams that train, verify, and audit modern AI pipelines where pure automation falls short.</p>
@@ -488,7 +564,7 @@
           </ul>
         </div>
 
-        <div class="glass-card reveal" data-cat="sales">
+        <div class="glass-card service-card" data-cat="sales">
           <div class="card-icon">📈</div>
           <h3>B2B Inside Sales &amp; SDR</h3>
           <p>Dedicated revenue pods engineered to build qualified enterprise pipelines, book meetings, and drive SaaS renewals.</p>
@@ -502,24 +578,24 @@
     </div>
   </section>
 
-  <!-- 2030 BLUEPRINT & SECURITY -->
-  <section id="engine" style="background: var(--bg-alt);">
+  <!-- OPERATING BLUEPRINT -->
+  <section id="engine" class="section-alt">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Operating Blueprint</span>
         <h2>How Saiko Infinity Deploys in 14 Days</h2>
         <p>A repeatable onboarding architecture built to eliminate enterprise switching risk.</p>
       </div>
 
-      <div class="grid-4" style="margin-bottom: 38px;">
-        <div class="glass-card reveal"><span class="phase-badge">STEP 01 • DAYS 1–3</span><h3>Workflow &amp; SLA Audit</h3><p>Map SOPs, CRM stack, escalation paths, and KPIs under strict mutual NDA.</p></div>
-        <div class="glass-card reveal"><span class="phase-badge">STEP 02 • DAYS 4–10</span><h3>Dedicated Pod Assembly</h3><p>Domain-matched specialists, Team Leads, and QA analysts trained on your exact playbooks.</p></div>
-        <div class="glass-card reveal"><span class="phase-badge">STEP 03 • DAYS 11–14</span><h3>30-Day Paid Pilot Live</h3><p>Launch a 5 to 10 seat pod with weekly SLA scorecards before scaling annually.</p></div>
-        <div class="glass-card reveal"><span class="phase-badge">STEP 04 • SCALE</span><h3>Elastic Multi-Shift Growth</h3><p>Scale from 10 to 100+ seats across IST, UK, and US time zones with zero CapEx drag.</p></div>
+      <div class="grid-4" style="margin-bottom: 36px;">
+        <div class="glass-card"><span class="phase-badge">STEP 01 • DAYS 1–3</span><h3>Workflow &amp; SLA Audit</h3><p>Map SOPs, CRM stack, escalation paths, and KPIs under strict mutual NDA.</p></div>
+        <div class="glass-card"><span class="phase-badge">STEP 02 • DAYS 4–10</span><h3>Dedicated Pod Assembly</h3><p>Domain-matched specialists, Team Leads, and QA analysts trained on your exact playbooks.</p></div>
+        <div class="glass-card"><span class="phase-badge">STEP 03 • DAYS 11–14</span><h3>30-Day Paid Pilot Live</h3><p>Launch a 5 to 10 seat pod with weekly SLA scorecards before scaling annually.</p></div>
+        <div class="glass-card"><span class="phase-badge">STEP 04 • SCALE</span><h3>Elastic Multi-Shift Growth</h3><p>Scale from 10 to 100+ seats across IST, UK, and US time zones with zero CapEx drag.</p></div>
       </div>
 
       <div class="grid-2">
-        <div class="glass-card reveal">
+        <div class="glass-card">
           <span class="section-tag">Zero-Trust Compliance</span>
           <h3>Security &amp; DPDP Act 2023 Architecture</h3>
           <ul class="feature-list">
@@ -529,7 +605,7 @@
             <li>Dual-ISP leased-line redundancy &amp; ISO 27001 certification roadmap</li>
           </ul>
         </div>
-        <div class="glass-card reveal">
+        <div class="glass-card">
           <span class="section-tag">Structural Cost Moat</span>
           <h3>Why the Pune + Nadia Hybrid Model Wins</h3>
           <ul class="feature-list">
@@ -545,13 +621,13 @@
   <!-- INTERACTIVE POD ESTIMATOR -->
   <section id="calculator">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Interactive Configurator</span>
         <h2>Enterprise Pod &amp; Retainer Estimator</h2>
         <p>Configure your team size and service vertical to estimate monthly retainers and go-live timelines.</p>
       </div>
 
-      <div class="calc-wrapper reveal">
+      <div class="calc-wrapper">
         <div>
           <div class="form-group">
             <div class="form-label"><span>Required Dedicated Seats</span><span id="seatLabel" style="color:var(--cyan);font-size:1.05rem;">15 Seats</span></div>
@@ -574,7 +650,7 @@
           <div class="form-group" style="margin-bottom:0;">
             <div class="form-label"><span>Coverage Window</span></div>
             <div class="select-grid" id="shiftChoices">
-              <button type="button" class="pill-choice active" data-mult="1.0" data-shift="Single Shift (IST / UK / US)">Single Shift (9x5 / 9x6)</button>
+              <button type="button" class="pill-choice active" data-mult="1.0" data-shift="Single Shift (9x5 / 9x6)">Single Shift (9x5 / 9x6)</button>
               <button type="button" class="pill-choice" data-mult="1.15" data-shift="24x7 Multi-Shift">24x7 Multi-Shift (+15%)</button>
             </div>
           </div>
@@ -584,32 +660,37 @@
           <div>
             <span style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.12em;color:#5eead4;font-weight:700;">Estimated Monthly Retainer</span>
             <div class="calc-big" id="monthlyOut">₹12,75,000</div>
-            <div style="font-size:0.84rem;color:#94a3b8;" id="usdOut">Approx. $15,000 / month</div>
-            <div class="calc-breakdown">
+            <div style="font-size:0.84rem;color:#94a3b8;" id="usdOut">Approx. $15,000 / month (Indicative Rate)</div>
+            <div class="calc-breakdown" style="margin-top:16px;">
               <div class="calc-row"><span>Annual Contract Value</span><strong id="annualOut">₹1.53 Cr</strong></div>
               <div class="calc-row"><span>Included Team Leads / QA</span><strong id="tlOut">2 Dedicated Leads + QA</strong></div>
               <div class="calc-row"><span>Estimated Go-Live</span><strong id="goLiveOut">14 Business Days</strong></div>
               <div class="calc-row"><span>30-Day Paid Pilot Eligible</span><strong style="color:#34d399;">Yes — Weekly SLA MIS</strong></div>
             </div>
           </div>
-          <a id="quoteWaBtn" href="#contact" class="btn btn-primary" style="width:100%;">Request Exact Proposal →</a>
+          <a id="quoteWaBtn" href="https://wa.me/919110362135" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">Request Exact Proposal on WhatsApp →</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- FOUNDER SECTION -->
-  <section id="founder" style="background: var(--bg-alt);">
+  <section id="founder" class="section-alt">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Leadership &amp; Governance</span>
         <h2>Meet the Founder Driving Execution</h2>
         <p>Built on operational discipline, direct accountability, and institutional financial oversight.</p>
       </div>
 
-      <div class="founder-card reveal">
+      <div class="founder-card">
         <div class="founder-photo-wrap">
-          <img class="smart-img" src="founder.jpg" data-fallbacks="founder.png,1000458955.png,https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" alt="Munnath Sk — Founder & CEO of Saiko Infinity Group Pvt. Ltd." />
+          <img src="founder.jpg" data-kind="founder" data-fallbacks="founder.png,1000458955.png,1000458955.jpg" onerror="handleImgFallback(this)" alt="Munnath Sk — Founder & CEO of Saiko Infinity Group Pvt. Ltd." />
+          <div class="founder-fallback" id="founderFallback">
+            <div class="initials">MS</div>
+            <strong style="font-size:1.15rem;">Munnath Sk</strong>
+            <span style="font-size:0.82rem;color:#a7f3d0;">Founder &amp; CEO</span>
+          </div>
           <div class="founder-badge">
             <strong>Munnath Sk</strong>
             <span>Founder &amp; Chief Executive Officer</span>
@@ -648,26 +729,26 @@
   <!-- INVESTOR RELATIONS -->
   <section id="investors">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Investor Relations • FY 2026–27 to FY 2028–29</span>
         <h2>Capital-Efficient Growth Blueprint</h2>
         <p>Structured around a ₹5.00 Crore blended capital model (₹2.50 Cr Strategic Equity + ₹2.50 Cr collateral-free CGTMSE MSME debt) engineered for rapid operating leverage.</p>
       </div>
 
       <div class="grid-3" style="margin-bottom: 26px;">
-        <div class="glass-card reveal">
+        <div class="glass-card">
           <span class="phase-badge">PHASE 1 • FY 2026–27</span>
           <div class="phase-stat">30 Seats</div>
           <h3>Foundation &amp; Anchor Pilots</h3>
           <p>Launch 100-seat-ready infrastructure shell, close 3–5 anchor B2B accounts, and achieve Year 1 EBITDA positivity (operating break-even ~21 seats).</p>
         </div>
-        <div class="glass-card reveal">
+        <div class="glass-card">
           <span class="phase-badge">PHASE 2 • FY 2027–28</span>
           <div class="phase-stat">100 Seats</div>
           <h3>Full-Capacity Scale-Up</h3>
           <p>Activate full 100-seat floor capacity across domestic &amp; international shifts, scale AI HITL ops, and complete ISO 27001 certification.</p>
         </div>
-        <div class="glass-card reveal">
+        <div class="glass-card">
           <span class="phase-badge">PHASE 3 • FY 2028–29</span>
           <div class="phase-stat">150 Seats</div>
           <h3>Self-Funded Expansion</h3>
@@ -675,38 +756,38 @@
         </div>
       </div>
 
-      <div class="glass-card reveal" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;border-color:var(--border-glow);">
+      <div class="glass-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;border-color:var(--border-glow);">
         <div style="max-width:680px;">
           <h3 style="margin-bottom:6px;">Institutional Virtual Data Room (VDR) Ready</h3>
           <p>Angel investors, family offices, and seed VCs can request direct access to our Pitch Deck, 3-Year Formula Financial Model, Concept Note, CA-Guided DPR Roadmap, and MI Reporting Pack.</p>
         </div>
-        <button class="btn btn-gold" onclick="openModal('investorModal')">Request Data Room Access →</button>
+        <button type="button" class="btn btn-gold" data-open-modal="investorModal">Request Data Room Access →</button>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" style="background: var(--bg-alt);">
+  <section id="faq" class="section-alt">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Questions Answered</span>
         <h2>Frequently Asked Questions</h2>
       </div>
-      <div class="faq-list reveal">
+      <div class="faq-list">
         <div class="faq-item open">
-          <button class="faq-q">How fast can Saiko Infinity launch a dedicated B2B pod? <span class="faq-icon">+</span></button>
+          <button type="button" class="faq-q">How fast can Saiko Infinity launch a dedicated B2B pod? <span class="faq-icon">+</span></button>
           <div class="faq-a">Standard modular pods of 5 to 20 seats deploy within 14 business days—covering SOP onboarding, CRM integration, training, and live QA dashboards.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">Can we run a short pilot before signing a 12-month contract? <span class="faq-icon">+</span></button>
+          <button type="button" class="faq-q">Can we run a short pilot before signing a 12-month contract? <span class="faq-icon">+</span></button>
           <div class="faq-a">Yes. Our 30-day paid pilot (starting at 5 dedicated seats) includes weekly SLA scorecards so you verify CSAT and turnaround quality before scaling.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">How do you protect client data under India's DPDP Act 2023? <span class="faq-icon">+</span></button>
+          <button type="button" class="faq-q">How do you protect client data under India's DPDP Act 2023? <span class="faq-icon">+</span></button>
           <div class="faq-a">Every engagement runs under mutual NDAs and DPDP-aligned Data Processing Agreements, enforced via role-based VDI access, clean-desk policies, and locked USB ports.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">How can investors review financials and governance details? <span class="faq-icon">+</span></button>
+          <button type="button" class="faq-q">How can investors review financials and governance details? <span class="faq-icon">+</span></button>
           <div class="faq-a">Click "Request Data Room Access" or email saikoinfinitygroup@gmail.com to receive our complete Investor Suite and book a call with Founder Munnath Sk and advisor CA Ravi Kumar Murarka.</div>
         </div>
       </div>
@@ -716,13 +797,13 @@
   <!-- CONTACT -->
   <section id="contact">
     <div class="container">
-      <div class="section-head reveal">
+      <div class="section-head">
         <span class="section-tag">Direct Connect</span>
         <h2>Start a Pilot, Partnership, or Investor Discussion</h2>
         <p>Direct access to our executive team—fast 24-hour response.</p>
       </div>
 
-      <div class="contact-grid reveal">
+      <div class="contact-grid">
         <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:22px;">
           <div>
             <h3 style="margin-bottom:14px;">Headquarters &amp; Operations</h3>
@@ -737,7 +818,7 @@
           <a href="https://wa.me/919110362135?text=Hello%20Saiko%20Infinity%20Team%2C%20I%20would%20like%20to%20discuss%20a%20business%20opportunity." target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;">Instant WhatsApp Connect</a>
         </div>
 
-        <form class="glass-card" id="contactForm" onsubmit="handleFormSubmit(event)">
+        <form class="glass-card" id="contactForm">
           <h3 style="margin-bottom:18px;">Send a Direct Inquiry</h3>
           <div class="form-row-2 form-group">
             <div><label class="form-label" for="cName">Your Name *</label><input class="input-field" id="cName" type="text" required placeholder="Full Name" /></div>
@@ -761,9 +842,9 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:12px;">
             <button type="submit" class="btn btn-primary" style="flex:1;">Send via Email →</button>
-            <button type="button" class="btn btn-outline" style="flex:1;" onclick="sendFormWhatsApp()">Send via WhatsApp</button>
+            <button type="button" class="btn btn-outline" id="contactWaBtn" style="flex:1;">Send via WhatsApp</button>
           </div>
-          <p id="formFeedback" style="font-size:0.84rem;color:var(--teal);margin-top:12px;display:none;"></p>
+          <p id="formFeedback" style="font-size:0.86rem;color:var(--teal);margin-top:12px;display:none;"></p>
         </form>
       </div>
     </div>
@@ -776,7 +857,7 @@
         <div class="footer-col">
           <div class="brand" style="margin-bottom:12px;">
             <div class="brand-logo" style="width:40px;height:40px;">
-              <img class="smart-img" src="logo.jpg" data-fallbacks="logo.png,1000468255.jpg,https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" alt="Saiko Infinity Group Logo" />
+              <img src="https://github.com/Saiko-Infinity-Group-Pvt-Ltd.png" data-fallbacks="logo.jpg,logo.png,1000468255.jpg,1000468255_2.jpg" onerror="handleImgFallback(this)" alt="Saiko Infinity Group Logo" />
             </div>
             <div class="brand-text">
               <span class="brand-name">SAIKO INFINITY</span>
@@ -803,63 +884,67 @@
           <h4>Governance &amp; Contact</h4>
           <a href="mailto:saikoinfinitygroup@gmail.com">saikoinfinitygroup@gmail.com</a>
           <a href="tel:+919110362135">+91 9110362135</a>
-          <a href="javascript:void(0)" onclick="openModal('privacyModal')">DPDP 2023 Privacy Policy</a>
-          <a href="javascript:void(0)" onclick="openModal('investorModal')">Request Data Room</a>
+          <button type="button" class="link-btn" data-open-modal="privacyModal">DPDP 2023 Privacy Policy</button>
+          <button type="button" class="link-btn" data-open-modal="investorModal">Request Data Room</button>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026–2030 Saiko Infinity Group Pvt. Ltd. All rights reserved.</span>
-        <span>Mumbai, Maharashtra &amp; Nadia, West Bengal, India</span>
+        <span>Pune, Maharashtra &amp; Nadia, West Bengal, India</span>
       </div>
     </div>
   </footer>
 
   <!-- FLOATING WHATSAPP & AI ASSISTANT -->
   <div class="float-stack">
-    <a class="fab fab-wa" href="https://wa.me/919110362135?text=Hello%20Saiko%20Infinity%20Group%2C%20I%20would%20like%20to%20inquire." target="_blank" rel="noopener" title="Chat on WhatsApp">💬</a>
-    <button class="fab fab-ai" id="aiToggleBtn" title="Saiko AI Assistant">✦</button>
+    <a class="fab fab-wa" href="https://wa.me/919110362135?text=Hello%20Saiko%20Infinity%20Group%2C%20I%20would%20like%20to%20inquire." target="_blank" rel="noopener" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">💬</a>
+    <button type="button" class="fab fab-ai" id="aiToggleBtn" title="Saiko AI Assistant" aria-label="Open Saiko AI Assistant">✦</button>
   </div>
 
   <div class="ai-widget" id="aiWidget">
     <div class="ai-head">
       <div><strong style="font-size:0.94rem;">Saiko AI Concierge</strong><div style="font-size:0.72rem;color:#a7f3d0;">Instant Company &amp; Investor Guide</div></div>
-      <button onclick="toggleAI()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;">✕</button>
+      <button type="button" id="aiCloseBtn" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;" aria-label="Close">✕</button>
     </div>
     <div class="ai-body" id="aiMessages">
-      <div class="msg-bot">Welcome to Saiko Infinity Group Pvt. Ltd.! Tap any topic below for instant info on our B2B pods, pricing, Founder, or Investor Data Room.</div>
+      <div class="msg-bot">Welcome to Saiko Infinity Group Pvt. Ltd.! Tap any topic below or type a question for instant details on our B2B pods, pricing, Founder, or Investor Data Room.</div>
     </div>
-    <div class="ai-chips">
-      <button class="ai-chip" onclick="askAI('services')">Services</button>
-      <button class="ai-chip" onclick="askAI('pilot')">30-Day Pilot</button>
-      <button class="ai-chip" onclick="askAI('founder')">About Founder</button>
-      <button class="ai-chip" onclick="askAI('investor')">Investor Deck</button>
-      <button class="ai-chip" onclick="askAI('contact')">Contact</button>
+    <div class="ai-chips" id="aiChips">
+      <button type="button" class="ai-chip" data-ai-key="services">Services</button>
+      <button type="button" class="ai-chip" data-ai-key="pilot">30-Day Pilot</button>
+      <button type="button" class="ai-chip" data-ai-key="founder">About Founder</button>
+      <button type="button" class="ai-chip" data-ai-key="investor">Investor Deck</button>
+      <button type="button" class="ai-chip" data-ai-key="contact">Contact</button>
     </div>
+    <form class="ai-input-row" id="aiForm">
+      <input type="text" id="aiInput" placeholder="Ask about pricing, Pune, investor..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
   </div>
 
   <!-- INVESTOR MODAL -->
-  <div class="modal-backdrop" id="investorModal" onclick="if(event.target===this) closeModal('investorModal')">
+  <div class="modal-backdrop" id="investorModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3>Request Investor Data Room Access</h3>
-        <button onclick="closeModal('investorModal')" style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
+        <button type="button" data-close-modal style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
       <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:18px;">Stage-1 Virtual Data Room includes our Pitch Deck, 3-Year Formula Financial Model, Concept Note, and Investor FAQs.</p>
-      <div class="form-group"><label class="form-label">Investor / Fund Name</label><input class="input-field" id="invName" placeholder="Name / Venture Fund / Family Office" /></div>
-      <div class="form-group"><label class="form-label">Email Address</label><input class="input-field" id="invEmail" type="email" placeholder="investor@fund.com" /></div>
+      <div class="form-group"><label class="form-label" for="invName">Investor / Fund Name</label><input class="input-field" id="invName" placeholder="Name / Venture Fund / Family Office" /></div>
+      <div class="form-group"><label class="form-label" for="invEmail">Email Address</label><input class="input-field" id="invEmail" type="email" placeholder="investor@fund.com" /></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-gold" style="flex:1;" onclick="requestVDR('email')">Request via Email</button>
-        <button class="btn btn-primary" style="flex:1;" onclick="requestVDR('wa')">Request via WhatsApp</button>
+        <button type="button" class="btn btn-gold" id="vdrEmailBtn" style="flex:1;">Request via Email</button>
+        <button type="button" class="btn btn-primary" id="vdrWaBtn" style="flex:1;">Request via WhatsApp</button>
       </div>
     </div>
   </div>
 
   <!-- PRIVACY MODAL -->
-  <div class="modal-backdrop" id="privacyModal" onclick="if(event.target===this) closeModal('privacyModal')">
+  <div class="modal-backdrop" id="privacyModal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3>DPDP Act 2023 &amp; Data Security Policy</h3>
-        <button onclick="closeModal('privacyModal')" style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
+        <button type="button" data-close-modal style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
       <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">Saiko Infinity Group Pvt. Ltd. enforces strict enterprise data governance aligned with India's DPDP Act, 2023.</p>
       <ul class="feature-list">
@@ -871,186 +956,330 @@
   </div>
 
   <script>
-    // Smart Image Auto-Loader (loads local repo image first, then falls back cleanly)
-    document.querySelectorAll('.smart-img').forEach(img => {
-      const list = (img.dataset.fallbacks || '').split(',').filter(Boolean);
-      let idx = 0;
-      img.addEventListener('error', () => {
-        if (idx < list.length) {
-          img.src = list[idx++];
-        }
-      });
-    });
-
-    // Scroll Progress
-    window.addEventListener('scroll', () => {
-      const h = document.documentElement;
-      document.getElementById('scrollProgress').style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100) + '%';
-    });
-
-    // Dark / Light Mode
-    const themeBtn = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('saiko_theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-    themeBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('saiko_theme', next);
-      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
-    });
-
-    // Mobile Menu
-    const drawer = document.getElementById('mobileDrawer');
-    document.getElementById('menuBtn').addEventListener('click', () => drawer.classList.toggle('open'));
-    function closeMenu() { drawer.classList.remove('open'); }
-
-    // Scroll Reveal
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // Service Filter
-    function filterServices(cat, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('#serviceGrid .glass-card').forEach(c => {
-        c.style.display = (cat === 'all' || c.dataset.cat === cat) ? 'block' : 'none';
-      });
-    }
-
-    // Pod Estimator
-    const seatRange = document.getElementById('seatRange');
-    let selectedRate = 85000, selectedVertical = 'Omnichannel CX', shiftMult = 1.0, selectedShift = 'Single Shift';
-    const formatINR = n => '₹' + Math.round(n).toLocaleString('en-IN');
-
-    function updateCalc() {
-      const seats = parseInt(seatRange.value, 10);
-      document.getElementById('seatLabel').textContent = seats + ' Seats';
-      const monthly = seats * selectedRate * shiftMult;
-      const annual = monthly * 12;
-      const tls = Math.max(1, Math.ceil(seats / 12));
-      document.getElementById('monthlyOut').textContent = formatINR(monthly);
-      document.getElementById('usdOut').textContent = 'Approx. $' + Math.round(monthly / 85).toLocaleString('en-US') + ' / month (Indicative Rate)';
-      document.getElementById('annualOut').textContent = '₹' + (annual / 10000000).toFixed(2) + ' Cr';
-      document.getElementById('tlOut').textContent = tls + (tls === 1 ? ' Dedicated Lead + QA' : ' Dedicated Leads + QA');
-      document.getElementById('goLiveOut').textContent = seats <= 20 ? '14 Business Days' : (seats <= 60 ? '21 Business Days' : '30 Business Days');
-      const msg = encodeURIComponent(`Hello Saiko Infinity Team, I configured a ${seats}-seat ${selectedVertical} pod (${selectedShift}) — Est. ${formatINR(monthly)}/mo. Please share a pilot proposal.`);
-      const qBtn = document.getElementById('quoteWaBtn');
-      qBtn.href = `https://wa.me/919110362135?text=${msg}`;
-      qBtn.target = '_blank';
-      qBtn.rel = 'noopener';
-    }
-    seatRange.addEventListener('input', updateCalc);
-    document.querySelectorAll('#verticalChoices .pill-choice').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#verticalChoices .pill-choice').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedRate = parseInt(btn.dataset.rate, 10);
-        selectedVertical = btn.dataset.name;
-        updateCalc();
-      });
-    });
-    document.querySelectorAll('#shiftChoices .pill-choice').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#shiftChoices .pill-choice').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        shiftMult = parseFloat(btn.dataset.mult);
-        selectedShift = btn.dataset.shift;
-        updateCalc();
-      });
-    });
-    updateCalc();
-
-    // FAQ
-    document.querySelectorAll('.faq-q').forEach(btn => btn.addEventListener('click', () => btn.parentElement.classList.toggle('open')));
-
-    // Contact Form
-    function handleFormSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById('cName').value.trim();
-      const comp = document.getElementById('cCompany').value.trim() || 'N/A';
-      const email = document.getElementById('cEmail').value.trim();
-      const type = document.getElementById('cType').value;
-      const msg = document.getElementById('cMsg').value.trim);
-      window.location.href = `mailto:saikoinfinitygroup@gmail.com?subject=${encodeURIComponent(`[Website - ${type}] ${name} (${comp})`)}&body=${encodeURIComponent(`Name: ${name}\nOrg: ${comp}\nEmail: ${email}\nType: ${type}\n\n${msg}`)}`;
-      const fb = document.getElementById('formFeedback');
-      fb.textContent = 'Opening your email app...';
-      fb.style.display = 'block';
-    }
-    function sendFormWhatsApp() {
-      const name = document.getElementById('cName').value.trim() || 'Visitor';
-      const comp = document.getElementById('cCompany').value.trim() || 'N/A';
-      const type = document.getElementById('cType').value;
-      const msg = document.getElementById('cMsg').value.trim() || 'Interested in connecting.';
-      window.open(`https://wa.me/919110362135?text=${encodeURIComponent(`Hello Munnath Sk,\nName: ${name}\nOrg: ${comp}\nTopic: ${type}\nDetails: ${msg}`)}`, '_blank', 'noopener');
-    }
-
-    // Modals & AI Concierge
-    const openModal = id => document.getElementById(id).classList.add('open');
-    const closeModal = id => document.getElementById(id).classList.remove('open');
-    function requestVDR(ch) {
-      const name = document.getElementById('invName').value.trim() || 'Prospective Investor';
-      const email = document.getElementById('invEmail').value.trim() || 'Not provided';
-      if (ch === 'email') {
-        window.location.href = `mailto:saikoinfinitygroup@gmail.com?subject=${encodeURIComponent('Investor Data Room Request - Saiko Infinity Group')}&body=${encodeURIComponent(`Hi Munnath,\n\nRequesting Stage-1 Data Room access.\nName/Fund: ${name}\nEmail: ${email}`)}`;
-      } else {
-        window.open(`https://wa.me/919110362135?text=${encodeURIComponent(`Hello Munnath, I am ${name} (${email}). Requesting access to the Saiko Infinity Investor Data Room.`)}`, '_blank', 'noopener');
+    (function () {
+      // Safe Storage Wrapper
+      function safeGet(key, fallback) {
+        try { return window.localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
       }
-      closeModal('investorModal');
-    }
+      function safeSet(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
 
-    const aiWidget = document.getElementById('aiWidget');
-    const aiMessages = document.getElementById('aiMessages');
-    document.getElementById('aiToggleBtn').addEventListener('click', toggleAI);
-    function toggleAI() { aiWidget.classList.toggle('open'); }
-    const aiReplies = {
-      services: ['What services do you offer?', 'We operate 4 AI-augmented B2B verticals: Omnichannel CX, Back-Office & Data Ops, AI Data & HITL Operations, and B2B Inside Sales (SDR) pods.'],
-      pilot: ['How does the 30-Day Pilot work?', 'Start with a low-risk 5 to 10 seat paid pilot deployed in 14 days with a dedicated Team Lead and weekly SLA scorecards.'],
-      founder: ['Tell me about the Founder.', 'Munnath Sk is the Founder & CEO of Saiko Infinity Group Pvt. Ltd., leading operations across Pune & West Bengal with financial governance advised by CA Ravi Kumar Murarka.'],
-      investor: ['How can investors get the Pitch Deck?', 'We are raising a ₹5.00 Cr blended round (₹2.50 Cr Equity + ₹2.50 Cr CGTMSE Debt). Click "Request Data Room Access" or email saikoinfinitygroup@gmail.com.'],
-      contact: ['How do I contact the team?', 'Email: saikoinfinitygroup@gmail.com | Direct Phone & WhatsApp: +91 9110362135.']
-    };
-    function askAI(k) {
-      const [q, a] = aiReplies[k];
-      aiMessages.innerHTML += `<div class="msg-user">${q}</div><div class="msg-bot">${a}</div>`;
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-    }
+      // 1. Scroll Progress Bar
+      var progressBar = document.getElementById('scrollProgress');
+      window.addEventListener('scroll', function () {
+        if (!progressBar) return;
+        var h = document.documentElement;
+        var denom = (h.scrollHeight - h.clientHeight) || 1;
+        progressBar.style.width = Math.min(100, Math.max(0, (h.scrollTop / denom) * 100)) + '%';
+      });
 
-    // Hero Neural Network Canvas
-    const canvas = document.getElementById('neuralCanvas'), ctx = canvas.getContext('2d');
-    let nodes = [];
-    function resizeCanvas() {
-      canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
-      nodes = Array.from({ length: Math.min(46, Math.floor(canvas.width / 26)) }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: Math.random() * 2 + 1.2
-      }));
-    }
-    function drawNeural() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
-      const dotClr = light ? 'rgba(13,115,119,0.45)' : 'rgba(0,229,255,0.55)';
-      const lineClr = light ? 'rgba(13,115,119,0.12)' : 'rgba(0,229,255,0.13)';
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        n.x += n.vx; n.y += n.vy;
-        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
-        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = dotClr; ctx.fill();
-        for (let j = i + 1; j < nodes.length; j++) {
-          const m = nodes[j];
-          if (Math.hypot(n.x - m.x, n.y - m.y) < 135) {
-            ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y);
-            ctx.strokeStyle = lineClr; ctx.lineWidth = 1; ctx.stroke();
+      // 2. Dark / Light Theme Switcher
+      var themeBtn = document.getElementById('themeToggle');
+      var currentTheme = safeGet('saiko_theme', 'dark');
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      if (themeBtn) {
+        themeBtn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+        themeBtn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          safeSet('saiko_theme', next);
+          themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+        });
+      }
+
+      // 3. Mobile Drawer Menu
+      var menuBtn = document.getElementById('menuBtn');
+      var drawer = document.getElementById('mobileDrawer');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          menuBtn.textContent = isOpen ? '✕' : '☰';
+        });
+        drawer.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            drawer.classList.remove('open');
+            menuBtn.textContent = '☰';
+          });
+        });
+      }
+
+      // 4. Service Vertical Filter Tabs
+      var tabBtns = document.querySelectorAll('#serviceTabs .tab-btn');
+      var serviceCards = document.querySelectorAll('#serviceGrid .service-card');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cat = btn.getAttribute('data-filter');
+          tabBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          serviceCards.forEach(function (card) {
+            if (cat === 'all' || card.getAttribute('data-cat') === cat) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // 5. Interactive Seat & Retainer Estimator
+      var seatRange = document.getElementById('seatRange');
+      var selectedRate = 85000;
+      var selectedVertical = 'Omnichannel CX';
+      var shiftMult = 1.0;
+      var selectedShift = 'Single Shift (9x5 / 9x6)';
+
+      function formatINR(num) {
+        try { return '₹' + Math.round(num).toLocaleString('en-IN'); }
+        catch (e) { return '₹' + Math.round(num); }
+      }
+
+      function updateCalc() {
+        if (!seatRange) return;
+        var seats = parseInt(seatRange.value, 10) || 15;
+        var monthly = seats * selectedRate * shiftMult;
+        var annual = monthly * 12;
+        var usdMo = Math.round(monthly / 85);
+        var tls = Math.max(1, Math.ceil(seats / 12));
+        var goLive = seats <= 20 ? '14 Business Days' : (seats <= 60 ? '21 Business Days' : '30 Business Days');
+
+        document.getElementById('seatLabel').textContent = seats + ' Seats';
+        document.getElementById('monthlyOut').textContent = formatINR(monthly);
+        document.getElementById('usdOut').textContent = 'Approx. $' + usdMo.toLocaleString('en-US') + ' / month (Indicative Rate)';
+        document.getElementById('annualOut').textContent = '₹' + (annual / 10000000).toFixed(2) + ' Cr';
+        document.getElementById('tlOut').textContent = tls + (tls === 1 ? ' Dedicated Lead + QA' : ' Dedicated Leads + QA');
+        document.getElementById('goLiveOut').textContent = goLive;
+
+        var waMsg = 'Hello Saiko Infinity Team, I configured a ' + seats + '-seat ' + selectedVertical + ' pod (' + selectedShift + ') — Est. ' + formatINR(monthly) + '/mo. Please share a custom pilot proposal.';
+        var qBtn = document.getElementById('quoteWaBtn');
+        if (qBtn) qBtn.href = 'https://wa.me/919110362135?text=' + encodeURIComponent(waMsg);
+      }
+
+      if (seatRange) {
+        seatRange.addEventListener('input', updateCalc);
+        seatRange.addEventListener('change', updateCalc);
+      }
+      document.querySelectorAll('#verticalChoices .pill-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#verticalChoices .pill-choice').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedRate = parseInt(btn.getAttribute('data-rate'), 10) || 85000;
+          selectedVertical = btn.getAttribute('data-name') || 'Omnichannel CX';
+          updateCalc();
+        });
+      });
+      document.querySelectorAll('#shiftChoices .pill-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#shiftChoices .pill-choice').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          shiftMult = parseFloat(btn.getAttribute('data-mult')) || 1.0;
+          selectedShift = btn.getAttribute('data-shift') || 'Single Shift';
+          updateCalc();
+        });
+      });
+      updateCalc();
+
+      // 6. FAQ Accordion
+      document.querySelectorAll('.faq-q').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.parentElement.classList.toggle('open');
+        });
+      });
+
+      // 7. Contact Form (Email & WhatsApp)
+      var contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('cName').value.trim();
+          var comp = document.getElementById('cCompany').value.trim() || 'N/A';
+          var email = document.getElementById('cEmail').value.trim();
+          var type = document.getElementById('cType').value;
+          var msg = document.getElementById('cMsg').value.trim();
+          var sub = '[Website - ' + type + '] ' + name + ' (' + comp + ')';
+          var body = 'Name: ' + name + '\nOrg: ' + comp + '\nEmail: ' + email + '\nType: ' + type + '\n\nMessage:\n' + msg;
+          window.location.href = 'mailto:saikoinfinitygroup@gmail.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
+          var fb = document.getElementById('formFeedback');
+          if (fb) {
+            fb.textContent = 'Opening your email app with your details pre-filled...';
+            fb.style.display = 'block';
           }
-        }
+        });
       }
-      requestAnimationFrame(drawNeural);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas(); drawNeural();
+
+      var contactWaBtn = document.getElementById('contactWaBtn');
+      if (contactWaBtn) {
+        contactWaBtn.addEventListener('click', function () {
+          var name = document.getElementById('cName').value.trim() || 'Visitor';
+          var comp = document.getElementById('cCompany').value.trim() || 'N/A';
+          var type = document.getElementById('cType').value;
+          var msg = document.getElementById('cMsg').value.trim() || 'Interested in connecting.';
+          var txt = 'Hello Munnath Sk (Saiko Infinity Group),\nName: ' + name + '\nOrg: ' + comp + '\nTopic: ' + type + '\nDetails: ' + msg;
+          window.open('https://wa.me/919110362135?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+        });
+      }
+
+      // 8. Modals (Investor Data Room & DPDP Privacy)
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.remove('open'); });
+      }
+      document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-open-modal'));
+          if (target) target.classList.add('open');
+        });
+      });
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', closeAllModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeAllModals();
+          if (drawer) { drawer.classList.remove('open'); if (menuBtn) menuBtn.textContent = '☰'; }
+        }
+      });
+
+      function sendVDR(channel) {
+        var name = (document.getElementById('invName').value || '').trim() || 'Prospective Investor';
+        var email = (document.getElementById('invEmail').value || '').trim() || 'Not provided';
+        if (channel === 'email') {
+          var sub = 'Investor Data Room Access Request - Saiko Infinity Group Pvt. Ltd.';
+          var body = 'Hi Munnath,\n\nI would like to request Stage-1 Investor Data Room access for Saiko Infinity Group Pvt. Ltd.\n\nName / Fund: ' + name + '\nEmail: ' + email;
+          window.location.href = 'mailto:saikoinfinitygroup@gmail.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
+        } else {
+          var txt = 'Hello Munnath, I am ' + name + ' (' + email + '). Requesting access to the Saiko Infinity Group Investor Data Room.';
+          window.open('https://wa.me/919110362135?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+        }
+        closeAllModals();
+      }
+      var vdrEmailBtn = document.getElementById('vdrEmailBtn');
+      var vdrWaBtn = document.getElementById('vdrWaBtn');
+      if (vdrEmailBtn) vdrEmailBtn.addEventListener('click', function () { sendVDR('email'); });
+      if (vdrWaBtn) vdrWaBtn.addEventListener('click', function () { sendVDR('wa'); });
+
+      // 9. Built-in Saiko AI Concierge Widget
+      var aiWidget = document.getElementById('aiWidget');
+      var aiMessages = document.getElementById('aiMessages');
+      var aiToggleBtn = document.getElementById('aiToggleBtn');
+      var aiCloseBtn = document.getElementById('aiCloseBtn');
+
+      if (aiToggleBtn && aiWidget) {
+        aiToggleBtn.addEventListener('click', function () { aiWidget.classList.toggle('open'); });
+      }
+      if (aiCloseBtn && aiWidget) {
+        aiCloseBtn.addEventListener('click', function () { aiWidget.classList.remove('open'); });
+      }
+
+      var aiReplies = {
+        services: ['What services do you offer?', 'We operate 4 AI-augmented B2B verticals: Omnichannel CX Support, Back-Office & Data Ops, AI Data & HITL Operations, and B2B Inside Sales (SDR) pods.'],
+        pilot: ['How does the 30-Day Pilot work?', 'Start with a low-risk 5 to 10 seat paid pilot deployed in 14 days with a dedicated Team Lead and weekly SLA scorecards before scaling annually.'],
+        founder: ['Tell me about the Founder.', 'Munnath Sk is the Founder & CEO of Saiko Infinity Group Pvt. Ltd., leading operations across Pune & West Bengal with financial governance advised by CA Ravi Kumar Murarka.'],
+        investor: ['How can investors get the Pitch Deck?', 'We are raising a ₹5.00 Cr blended round (₹2.50 Cr Strategic Equity + ₹2.50 Cr CGTMSE Debt). Click "Request Data Room Access" or email saikoinfinitygroup@gmail.com.'],
+        contact: ['How do I contact the team?', 'Email: saikoinfinitygroup@gmail.com | Direct Phone & WhatsApp: +91 9110362135 (Pune & Nadia, West Bengal).']
+      };
+
+      function appendChat(q, a) {
+        if (!aiMessages) return;
+        var u = document.createElement('div');
+        u.className = 'msg-user';
+        u.textContent = q;
+        var b = document.createElement('div');
+        b.className = 'msg-bot';
+        b.textContent = a;
+        aiMessages.appendChild(u);
+        aiMessages.appendChild(b);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      document.querySelectorAll('#aiChips .ai-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var key = chip.getAttribute('data-ai-key');
+          if (aiReplies[key]) appendChat(aiReplies[key][0], aiReplies[key][1]);
+        });
+      });
+
+      var aiForm = document.getElementById('aiForm');
+      var aiInput = document.getElementById('aiInput');
+      if (aiForm && aiInput) {
+        aiForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = aiInput.value.trim();
+          if (!text) return;
+          var low = text.toLowerCase();
+          var ans = 'Thank you for asking! For custom details, reach Founder Munnath Sk directly on WhatsApp (+91 9110362135) or email saikoinfinitygroup@gmail.com.';
+          if (low.indexOf('price') > -1 || low.indexOf('cost') > -1 || low.indexOf('seat') > -1) ans = 'Our indicative B2B pod rates start around ₹80,000–₹90,000/seat/month depending on vertical & shift. Try the interactive Estimator section on this page!';
+          else if (low.indexOf('invest') > -1 || low.indexOf('fund') > -1 || low.indexOf('deck') > -1) ans = aiReplies.investor[1];
+          else if (low.indexOf('pilot') > -1 || low.indexOf('trial') > -1) ans = aiReplies.pilot[1];
+          else if (low.indexOf('founder') > -1 || low.indexOf('ceo') > -1 || low.indexOf('munnath') > -1) ans = aiReplies.founder[1];
+          else if (low.indexOf('service') > -1 || low.indexOf('bpo') > -1) ans = aiReplies.services[1];
+          else if (low.indexOf('contact') > -1 || low.indexOf('phone') > -1 || low.indexOf('email') > -1 || low.indexOf('pune') > -1 || low.indexOf('nadia') > -1) ans = aiReplies.contact[1];
+          appendChat(text, ans);
+          aiInput.value = '';
+        });
+      }
+
+      // 10. Hero Neural Network Canvas (Crash-Proof)
+      try {
+        var canvas = document.getElementById('neuralCanvas');
+        var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+        if (canvas && ctx) {
+          var nodes = [];
+          function resizeCanvas() {
+            canvas.width = canvas.offsetWidth || window.innerWidth;
+            canvas.height = canvas.offsetHeight || 520;
+            var count = Math.min(42, Math.max(16, Math.floor(canvas.width / 28)));
+            nodes = [];
+            for (var i = 0; i < count; i++) {
+              nodes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.45,
+                r: Math.random() * 2 + 1.2
+              });
+            }
+          }
+          function drawNeural() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var light = document.documentElement.getAttribute('data-theme') === 'light';
+            var dotClr = light ? 'rgba(13,115,119,0.42)' : 'rgba(0,229,255,0.52)';
+            var lineClr = light ? 'rgba(13,115,119,0.12)' : 'rgba(0,229,255,0.12)';
+            for (var i = 0; i < nodes.length; i++) {
+              var n = nodes[i];
+              n.x += n.vx; n.y += n.vy;
+              if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+              if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+              ctx.fillStyle = dotClr;
+              ctx.fill();
+              for (var j = i + 1; j < nodes.length; j++) {
+                var m = nodes[j];
+                var dx = n.x - m.x;
+                var dy = n.y - m.y;
+                if (dx * dx + dy * dy < 17000) {
+                  ctx.beginPath();
+                  ctx.moveTo(n.x, n.y);
+                  ctx.lineTo(m.x, m.y);
+                  ctx.strokeStyle = lineClr;
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+                }
+              }
+            }
+            window.requestAnimationFrame(drawNeural);
+          }
+          window.addEventListener('resize', resizeCanvas);
+          resizeCanvas();
+          drawNeural();
+        }
+      } catch (err) {}
+    })();
   </script>
 </body>
-</html>l
+</html>
